@@ -4,6 +4,7 @@ import { Alert, View } from "react-native";
 import { SubmissionRow } from "@/components/submission-list";
 import { Button, Card, Choices, TabScreen, Txt } from "@/components/ui";
 import { PRACTICE_COUNTS, attemptName, examTotal, type Progress } from "@/lib/courses";
+import { confirmDelete } from "@/lib/confirm-delete";
 import { ExamError, questionProgress, remainingMs, startExam, startPractice } from "@/lib/exam";
 import { formatDateTime, formatDuration } from "@/lib/format";
 import { activeCourse, chooseCourse, courseOf, listCourses, openAttempts, submissions } from "@/lib/queries";
@@ -89,7 +90,10 @@ export default function Home() {
                   {a.left !== null && `, ${formatDuration(a.left)} left`}
                 </Txt>
               </View>
-              <Button label="Resume" onPress={() => router.push(`/attempts/${a.id}`)} />
+              <View style={{ flexDirection: "row", gap: 8 }}>
+                <Button label="Discard" color="bad" onPress={() => confirmDelete(a, refresh)} style={{ flex: 1 }} />
+                <Button label="Resume" onPress={() => router.push(`/attempts/${a.id}`)} style={{ flex: 1 }} />
+              </View>
             </Card>
           ))}
         </View>
@@ -150,7 +154,7 @@ export default function Home() {
           <Txt color="muted">Your scores will show here once you submit an exam or finish a practice session.</Txt>
         )}
         {latest.map((item) => (
-          <SubmissionRow key={item.id} course={course} item={item} />
+          <SubmissionRow key={item.id} course={course} item={item} onDeleted={refresh} />
         ))}
         <Txt kind="small" color="muted">
           The pass mark here is {course.passPercent}% correct. {course.passNote}

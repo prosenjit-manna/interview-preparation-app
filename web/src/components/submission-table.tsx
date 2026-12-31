@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DeleteAttempt } from "@/components/delete-attempt";
 import { attemptName, type Course } from "@/lib/courses";
 import { isPass, percent } from "@/lib/exam";
 import { formatDateTime, formatDuration } from "@/lib/format";
@@ -24,6 +25,10 @@ export function SubmissionTable({ course, items }: { course: Course; items: Subm
             <th className="px-4 py-3 font-medium">Score</th>
             <th className="px-4 py-3 font-medium">Result</th>
             <th className="px-4 py-3 font-medium">Time used</th>
+            {/* Keeps the hidden label inside the scrolling table, or it widens the page on a phone. */}
+            <th className="relative px-4 py-3">
+              <span className="sr-only">Delete</span>
+            </th>
           </tr>
         </thead>
         <tbody className="tabular-nums">
@@ -46,6 +51,15 @@ export function SubmissionTable({ course, items }: { course: Course; items: Subm
                 )}
               </td>
               <td className="px-4 py-3">{formatDuration(a.submitted_at - a.started_at)}</td>
+              <td className="px-2 text-right">
+                <DeleteAttempt
+                  id={a.id}
+                  mode={a.mode}
+                  submitted
+                  plain
+                  label={`${attemptName(a, course.domains)}, ${formatDateTime(a.submitted_at)}`}
+                />
+              </td>
             </tr>
           ))}
         </tbody>

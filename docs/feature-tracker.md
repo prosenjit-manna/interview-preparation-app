@@ -12,7 +12,7 @@ What the app does today, and the features that could be added next. Last reviewe
 - **Priority:** Now = before sharing the app widely, Next = most useful after that, Later = worth doing, not urgent
 - **Size:** S = a small change, M = several screens or files, L = a new area of the app
 
-Priorities and sizes are suggestions. Apart from F-01, which is under way, nothing here is approved yet.
+Priorities and sizes are suggestions. Apart from F-01 and F-06, which are under way, nothing here is approved yet.
 
 ## Already in the app
 
@@ -23,11 +23,13 @@ Priorities and sizes are suggestions. Apart from F-01, which is under way, nothi
 | Practice | By domain, count and question type, with instant answers | Done | Built |
 | Weak spots | Wrong and not attempted questions come up first | Done | Built |
 | Results | Score, pass or fail, score by domain, review with filters | Done | Built |
+| Skip an exam | Discard an unfinished exam or practice, delete a submitted result | Done | Built |
 | Progress | Submissions list, score trend, average and best, accuracy by domain | Done | Built |
 | Question bank | Search, filter by domain and progress, show answer and sources | Done | Built |
 | Display | Light and dark mode, code in questions | Done | Built |
+| Course content | AWS Cloud Practitioner (950 questions), JavaScript (155), JavaScript Interview (83) | Done | Built |
 
-"Built" means the feature is finished, but the checks of the multi-course version on a device are not.
+"Built" means the feature is finished, but the checks on a device are not.
 
 ## Overview of new features
 
@@ -38,7 +40,7 @@ Priorities and sizes are suggestions. Apart from F-01, which is under way, nothi
 | [F-03](#f-03-own-app-icon-and-start-screen) | Own app icon and start screen | Both | Now | S | Proposed |
 | [F-04](#f-04-about-page) | About page | Both | Now | S | Proposed |
 | [F-05](#f-05-prepare-for-the-app-stores) | Prepare for the app stores | Mobile | Now | M | Proposed |
-| [F-06](#f-06-discard-or-delete-an-attempt) | Discard or delete an attempt | Both | Now | S | Proposed |
+| [F-06](#f-06-discard-or-delete-an-attempt) | Discard or delete an attempt | Both | Now | S | In progress |
 | [F-07](#f-07-back-up-restore-and-move-results) | Back up, restore and move results | Both | Now | M | Proposed |
 | [F-08](#f-08-report-a-wrong-question) | Report a wrong question | Both | Next | S | Proposed |
 | [F-09](#f-09-practise-the-mistakes-from-one-result) | Practise the mistakes from one result | Both | Next | S | Proposed |
@@ -61,7 +63,7 @@ Priorities and sizes are suggestions. Apart from F-01, which is under way, nothi
 | [F-26](#f-26-add-a-course-file-on-the-phone) | Add a course file on the phone | Mobile | Later | L | Proposed |
 | [F-27](#f-27-accessibility-check) | Accessibility check | Both | Next | M | Proposed |
 
-**Suggested first step:** F-01, F-06 and F-03. They are small, and they finish or fix things people will notice straight away.
+**Suggested next step:** F-01 and F-03. They are small, and they finish or fix things people will notice straight away.
 
 ## Release readiness
 
@@ -85,6 +87,7 @@ One AWS source (Ditectrev) states no licence. Most of its questions also appear 
 
 - [ ] Replace or remove the 4 questions found only in the unlicensed source
 - [ ] For the 588 shared questions, confirm that the wording and explanation come from the MIT-licensed source
+- [ ] Get permission for the questions from [sudheerj/javascript-interview-questions](https://github.com/sudheerj/javascript-interview-questions), which states no licence, or remove them: the 83 in the JavaScript Interview course and the 522 open questions in `questions/interview/`
 - [ ] Check whether the 10 AWS sample questions may be republished, or remove them
 - [ ] Add the MIT licence text for the AWS source to its question file
 - [ ] Choose a licence for this repository, which has none today
@@ -121,11 +124,13 @@ Users need to know where questions come from and that this is not an official AW
 
 ### F-06: Discard or delete an attempt
 
-A practice session with no answers cannot be finished or removed, so it stays under "In progress" for good. Unwanted results cannot be deleted either.
+For an exam started or submitted without enough time. It also clears a practice session with no answers, which could not be finished or removed before.
 
-- [ ] Discard an unfinished exam or practice, after a confirmation
-- [ ] Delete a submitted result, after a confirmation
-- [ ] Explain that deleting a result also changes the wrong and not attempted lists
+Checked in a browser and on an Android emulator. Not run on an iPhone yet.
+
+- [x] Discard an unfinished exam or practice, after a confirmation
+- [x] Delete a submitted result, after a confirmation
+- [x] Explain that deleting a result also changes the wrong and not attempted lists
 - [ ] Reset all results of one course
 
 ### F-07: Back up, restore and move results
@@ -226,7 +231,7 @@ The tagline promises interview preparation, but today the app only has multiple-
 - [ ] Show the question, then the answer when asked for
 - [ ] Let the learner mark it as known, partly known or not known
 - [ ] Bring back the ones not known first
-- [ ] Write a first set of JavaScript interview questions
+- [ ] Bring in the 522 open JavaScript questions already collected in [questions/interview/javascript.md](../questions/interview/javascript.md), once their rights are clear (F-02)
 - [ ] Keep these results apart from exam scores
 
 ### F-19: Mock interview
@@ -268,7 +273,7 @@ Each explanation should say why the answer is right, and why the most tempting o
 
 ### F-23: More JavaScript questions
 
-With 155 questions and 65 per exam, questions repeat after about two exams.
+With 155 questions and 65 per exam, questions repeat after about two exams. The separate JavaScript Interview course has 83 questions and 40 per exam, so it repeats just as soon.
 
 - [ ] Agree a target number of questions
 - [ ] Find sources whose licence allows reuse, or write new questions

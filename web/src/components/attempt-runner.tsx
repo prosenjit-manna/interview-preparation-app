@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnswerOptions } from "@/components/answer-options";
+import { DeleteAttempt } from "@/components/delete-attempt";
 import { Explanation } from "@/components/explanation";
 import { QuestionText, withCode } from "@/components/rich-text";
 import { checkAnswer, saveAnswer, setFlag, submitAttempt } from "@/lib/actions";
@@ -307,6 +308,9 @@ export function AttemptRunner({
           {flagged > 0 && ` ${flagged} flagged for review.`}
         </p>
         <div className="mt-6 flex flex-wrap justify-end gap-3">
+          <div className="mr-auto">
+            <DeleteAttempt id={id} mode={mode} submitted={false} leaveTo="/" />
+          </div>
           <button className="btn" onClick={() => dialog.current?.close()} disabled={submitting}>
             Keep going
           </button>

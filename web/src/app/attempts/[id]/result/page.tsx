@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { AnswerOptions } from "@/components/answer-options";
+import { DeleteAttempt } from "@/components/delete-attempt";
 import { DomainBars } from "@/components/domain-bars";
 import { Explanation } from "@/components/explanation";
 import { FilterLinks } from "@/components/filter-links";
@@ -69,9 +70,12 @@ export default async function ResultPage({ params, searchParams }: PageProps<"/a
             {isExam && `. Pass mark ${course.passPercent}%`}.
           </p>
           {/* Also switches to this course, so the next one starts in the same place. */}
-          <form action={chooseCourse.bind(null, course.id, "/")}>
-            <button className="btn mt-6">Start another</button>
-          </form>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <form action={chooseCourse.bind(null, course.id, "/")}>
+              <button className="btn">Start another</button>
+            </form>
+            <DeleteAttempt id={attempt.id} mode={attempt.mode} submitted leaveTo="/submissions" />
+          </div>
         </section>
         <section className="card p-6">
           <h2 className="mb-4 text-xl font-semibold">Score by domain</h2>

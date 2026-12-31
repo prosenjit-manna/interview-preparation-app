@@ -30,7 +30,7 @@ function Figure({ label, value }: { label: string; value: string }) {
 }
 
 export default function History() {
-  const [{ course, exams, examDomains, practiceDomains }] = useFocusData(read);
+  const [{ course, exams, examDomains, practiceDomains }, refresh] = useFocusData(read);
   const scores = exams.map((e) => percent(e.score, e.total));
 
   return (
@@ -64,7 +64,7 @@ export default function History() {
           </Card>
           <View style={{ gap: 12 }}>
             {exams.map((item) => (
-              <SubmissionRow key={item.id} course={course} item={item} />
+              <SubmissionRow key={item.id} course={course} item={item} onDeleted={refresh} />
             ))}
           </View>
         </>

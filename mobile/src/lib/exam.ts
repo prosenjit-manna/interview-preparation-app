@@ -322,6 +322,15 @@ export function setFlag(attemptId: number, position: number, flagged: boolean) {
   );
 }
 
+/** Removes an attempt and its answers for good, finished or not. Its questions fall back to their earlier progress. */
+export function deleteAttempt(attemptId: number) {
+  const db = getDb();
+  db.withTransactionSync(() => {
+    db.runSync("DELETE FROM attempt_questions WHERE attempt_id = ?", attemptId);
+    db.runSync("DELETE FROM attempts WHERE id = ?", attemptId);
+  });
+}
+
 export function submitAttempt(attemptId: number) {
   const attempt = openAttempt(attemptId);
   if (attempt.mode === "practice") {

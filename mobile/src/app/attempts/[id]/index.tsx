@@ -7,6 +7,7 @@ import { Explanation } from "@/components/explanation";
 import { Missing } from "@/components/missing";
 import { QuestionText, WithCode, spoken } from "@/components/rich-text";
 import { Button, Txt } from "@/components/ui";
+import { confirmDelete } from "@/lib/confirm-delete";
 import { domainName } from "@/lib/courses";
 import {
   ClosedError,
@@ -136,6 +137,11 @@ function Runner({ attempt }: { attempt: Attempt }) {
       isExam ? "Submit this exam?" : "Finish this session?",
       flagged > 0 ? `${missing} ${flagged} flagged for review.` : missing,
       [
+        {
+          text: "Discard",
+          style: "destructive",
+          onPress: () => confirmDelete(attempt, () => router.dismissTo("/")),
+        },
         { text: "Keep going", style: "cancel" },
         { text: finishLabel, onPress: submit },
       ],

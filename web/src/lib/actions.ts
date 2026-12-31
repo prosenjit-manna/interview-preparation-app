@@ -1,7 +1,8 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { RedirectType, redirect } from "next/navigation";
 import { COURSE_COOKIE } from "./active-course.ts";
 import { PRACTICE_COUNTS, toProgress } from "./courses.ts";
 import * as exam from "./exam.ts";
@@ -84,4 +85,16 @@ export async function submitAttempt(id: number): Promise<ActionResult> {
     exam.submitAttempt(Number(id));
     return {};
   });
+}
+
+export async function deleteAttempt(_previous: StartState, form: FormData): Promise<StartState> {
+  const id = Number(form.get("id"));
+  if (!Number.isSafeInteger(id) || id < 1) return { error: "This attempt could not be found. Reload the page." };
+  exam.deleteAttempt(id);
+  // Scores and progress show on most pages, so none of them may be reused.
+  revalidatePath("/", "layout");
+  const leaveTo = form.get("leaveTo");
+  // Replaces the page of the deleted attempt, so Back does not lead to it.
+  if (leaveTo === "/" || leaveTo === "/submissions") redirect(leaveTo, RedirectType.replace);
+  return null;
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { connection } from "next/server";
+import { DeleteAttempt } from "@/components/delete-attempt";
 import { NoCourse } from "@/components/no-course";
 import { StartExamForm, StartPracticeForm } from "@/components/start-forms";
 import { SubmissionTable } from "@/components/submission-table";
@@ -61,9 +62,17 @@ export default async function Home() {
                       {left !== null && `, ${formatDuration(left)} left`}
                     </p>
                   </div>
-                  <Link href={`/attempts/${a.id}`} className="btn">
-                    Resume
-                  </Link>
+                  <div className="flex gap-3">
+                    <DeleteAttempt
+                      id={a.id}
+                      mode={a.mode}
+                      submitted={false}
+                      label={`${own.name}: ${attemptName(a, own.domains)}`}
+                    />
+                    <Link href={`/attempts/${a.id}`} className="btn">
+                      Resume
+                    </Link>
+                  </div>
                 </li>
               );
             })}

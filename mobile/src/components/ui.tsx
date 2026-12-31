@@ -46,12 +46,14 @@ export function Button({
   label,
   onPress,
   primary = false,
+  color = primary ? "accentInk" : "ink",
   disabled = false,
   style,
 }: {
   label: string;
   onPress: () => void;
   primary?: boolean;
+  color?: keyof Colors;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
@@ -78,7 +80,7 @@ export function Button({
         style,
       ]}
     >
-      <Txt kind="strong" color={primary ? "accentInk" : "ink"} style={{ textAlign: "center" }}>
+      <Txt kind="strong" color={color} style={{ textAlign: "center" }}>
         {label}
       </Txt>
     </Pressable>

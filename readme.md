@@ -35,6 +35,7 @@ Open <http://localhost:3000>. `npm run seed` imports every course into SQLite; r
 - **Focus on weak spots:** both modes favour questions you last got wrong or have not attempted yet.
 - **Results:** score by domain and a review of every question.
 - **Submissions and history:** past attempts, score trend and accuracy by domain.
+- **Skip an exam:** discard one you have no time to finish, or delete a submitted result so it no longer counts.
 - **Questions:** search all questions of a course, and filter by domain or by wrong, not attempted and right.
 
 Built with Next.js and SQLite. There is no login, and results stay on this computer in `web/data/`, which is not committed.

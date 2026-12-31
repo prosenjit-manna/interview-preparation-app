@@ -9,6 +9,7 @@ import { Missing } from "@/components/missing";
 import { QuestionText } from "@/components/rich-text";
 import { PassLabel } from "@/components/submission-list";
 import { Button, Card, Choices, Txt } from "@/components/ui";
+import { confirmDelete } from "@/lib/confirm-delete";
 import { domainName, type Course } from "@/lib/courses";
 import { getAttempt, percent, reviewQuestions, type Attempt, type ReviewQuestion } from "@/lib/exam";
 import { formatDateTime, formatDuration } from "@/lib/format";
@@ -112,6 +113,13 @@ function Result({ attempt }: { attempt: Attempt }) {
                 chooseCourse(course.id); // so the next one starts in the same course
                 router.dismissTo("/");
               }}
+            />
+            <Button
+              label="Delete"
+              color="bad"
+              onPress={() =>
+                confirmDelete(attempt, () => (router.canGoBack() ? router.back() : router.replace("/")))
+              }
             />
           </Card>
           <Card>

@@ -14,7 +14,7 @@ function read() {
 export default function Submissions() {
   const styles = useTabStyles();
   const [mode, setMode] = useState<Mode | null>(null);
-  const [{ course, all }] = useFocusData(read);
+  const [{ course, all }, refresh] = useFocusData(read);
   const items = mode === null ? all : all.filter((a) => a.mode === mode);
 
   return (
@@ -24,7 +24,7 @@ export default function Submissions() {
       contentContainerStyle={[styles.content, { gap: 12 }]}
       data={items}
       keyExtractor={(item) => String(item.id)}
-      renderItem={({ item }) => <SubmissionRow course={course} item={item} />}
+      renderItem={({ item }) => <SubmissionRow course={course} item={item} onDeleted={refresh} />}
       ListHeaderComponent={
         <View style={{ gap: 16, marginBottom: 4 }}>
           <TabTitle title="Submissions" subtitle={course.name} />
