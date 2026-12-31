@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { AnswerOptions } from "@/components/answer-options";
 import { DomainBars } from "@/components/domain-bars";
 import { Explanation } from "@/components/explanation";
 import { FilterLinks } from "@/components/filter-links";
+import { QuestionText } from "@/components/rich-text";
 import { PassLabel } from "@/components/submission-table";
-import { DOMAINS, PASS_PERCENT, domainName } from "@/lib/domains";
+import { chooseCourse } from "@/lib/actions";
+import { domainName } from "@/lib/courses";
 import { getAttempt, percent, reviewQuestions, type ReviewQuestion } from "@/lib/exam";
 import { formatDateTime, formatDuration } from "@/lib/format";
+import { courseOf } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Result" };
 
@@ -32,6 +34,7 @@ export default async function ResultPage({ params, searchParams }: PageProps<"/a
   if (!attempt) notFound();
   if (attempt.status !== "submitted") redirect(`/attempts/${attempt.id}`);
 
+  const course = courseOf(attempt);
   const questions = reviewQuestions(attempt);
   const filter = typeof show === "string" && Object.hasOwn(FILTERS, show) ? show : "all";
   const shown = questions.filter(FILTERS[filter].keep);
@@ -39,7 +42,7 @@ export default async function ResultPage({ params, searchParams }: PageProps<"/a
   const submittedAt = attempt.submitted_at ?? attempt.started_at;
   const isExam = attempt.mode === "exam";
   const ranOut = attempt.expires_at !== null && submittedAt >= attempt.expires_at;
-  const scores = DOMAINS.map(({ id: domain }) => {
+  const scores = course.domains.map(({ id: domain }) => {
     const counted = questions.filter((q) => q.domain === domain && q.isCorrect !== null);
     return { domain, correct: counted.filter((q) => q.isCorrect).length, total: counted.length };
   }).filter((s) => s.total > 0);
@@ -49,28 +52,30 @@ export default async function ResultPage({ params, searchParams }: PageProps<"/a
       <div className="grid gap-6 md:grid-cols-2">
         <section className="card p-6">
           <h1 className="text-xl font-semibold">{isExam ? "Exam result" : "Practice result"}</h1>
+          <p className="text-muted">{course.name}</p>
           <p className="mt-4 text-6xl font-semibold tracking-tight tabular-nums">{percent(score, attempt.total)}%</p>
           <p className="mt-2 text-lg">
             {score} of {attempt.total} correct
             {isExam && (
               <>
                 {" "}
-                <PassLabel correct={score} total={attempt.total} />
+                <PassLabel correct={score} total={attempt.total} passPercent={course.passPercent} />
               </>
             )}
           </p>
           <p className="mt-4 text-sm text-muted">
             {formatDateTime(submittedAt)}, {formatDuration(submittedAt - attempt.started_at)} used
             {ranOut && ". Time ran out, so the exam was submitted for you"}
-            {isExam && `. Pass mark ${PASS_PERCENT}%`}.
+            {isExam && `. Pass mark ${course.passPercent}%`}.
           </p>
-          <Link href="/" className="btn mt-6">
-            Start another
-          </Link>
+          {/* Also switches to this course, so the next one starts in the same place. */}
+          <form action={chooseCourse.bind(null, course.id, "/")}>
+            <button className="btn mt-6">Start another</button>
+          </form>
         </section>
         <section className="card p-6">
           <h2 className="mb-4 text-xl font-semibold">Score by domain</h2>
-          <DomainBars scores={scores} />
+          <DomainBars domains={course.domains} scores={scores} />
         </section>
       </div>
 
@@ -92,7 +97,7 @@ export default async function ResultPage({ params, searchParams }: PageProps<"/a
             <li key={q.position} className="card space-y-4 p-5 sm:p-6">
               <p className="flex flex-wrap gap-x-4 text-sm text-muted">
                 <span>
-                  Question {q.position}, {domainName(q.domain)}
+                  Question {q.position}, {domainName(course.domains, q.domain)}
                 </span>
                 {q.isCorrect ? (
                   <span className="font-medium text-good">✓ Correct</span>
@@ -103,7 +108,7 @@ export default async function ResultPage({ params, searchParams }: PageProps<"/a
                 )}
                 {q.flagged && <span className="text-flag">⚑ Flagged</span>}
               </p>
-              <h3 className="leading-relaxed font-medium break-words">{q.text}</h3>
+              <QuestionText as="h3" text={q.text} />
               <AnswerOptions options={q.options} correct={q.reveal.correct} selected={q.selected} />
               <Explanation {...q.reveal} />
             </li>

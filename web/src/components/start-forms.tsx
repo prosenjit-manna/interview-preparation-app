@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { startExam, startPractice } from "@/lib/actions";
-import { DOMAINS, PRACTICE_COUNTS } from "@/lib/domains";
+import { PRACTICE_COUNTS, type Course } from "@/lib/courses";
 
 function Problem({ message }: { message?: string }) {
   return message ? (
@@ -12,10 +12,11 @@ function Problem({ message }: { message?: string }) {
   ) : null;
 }
 
-export function StartExamForm() {
+export function StartExamForm({ course }: { course: string }) {
   const [state, action, pending] = useActionState(startExam, null);
   return (
     <form action={action} className="space-y-3">
+      <input type="hidden" name="course" value={course} />
       <button className="btn btn-primary w-full sm:w-auto" disabled={pending}>
         {pending ? "Starting…" : "Start exam"}
       </button>
@@ -24,16 +25,17 @@ export function StartExamForm() {
   );
 }
 
-export function StartPracticeForm() {
+export function StartPracticeForm({ course }: { course: Course }) {
   const [state, action, pending] = useActionState(startPractice, null);
   return (
     <form action={action} className="space-y-4">
+      <input type="hidden" name="course" value={course.id} />
       <div className="grid gap-4 sm:grid-cols-[1fr_8rem]">
         <label className="space-y-1">
           <span className="text-sm text-muted">Domain</span>
           <select name="domain" className="field">
             <option value="0">All domains</option>
-            {DOMAINS.map((d) => (
+            {course.domains.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.name}
               </option>

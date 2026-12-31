@@ -6,11 +6,13 @@ import { AnswerOptions } from "@/components/answer-options";
 import { DomainBars } from "@/components/domain-bars";
 import { Explanation } from "@/components/explanation";
 import { Missing } from "@/components/missing";
+import { QuestionText } from "@/components/rich-text";
 import { PassLabel } from "@/components/submission-list";
 import { Button, Card, Choices, Txt } from "@/components/ui";
-import { DOMAINS, PASS_PERCENT, domainName } from "@/lib/domains";
+import { domainName, type Course } from "@/lib/courses";
 import { getAttempt, percent, reviewQuestions, type Attempt, type ReviewQuestion } from "@/lib/exam";
 import { formatDateTime, formatDuration } from "@/lib/format";
+import { chooseCourse, courseOf } from "@/lib/queries";
 import { useColors } from "@/lib/theme";
 
 const FILTERS = {
@@ -37,12 +39,12 @@ export default function ResultScreen() {
   return <Result attempt={attempt} />;
 }
 
-function Review({ question: q }: { question: ReviewQuestion }) {
+function Review({ course, question: q }: { course: Course; question: ReviewQuestion }) {
   return (
     <Card>
       <View>
         <Txt kind="small" color="muted">
-          Question {q.position}, {domainName(q.domain)}
+          Question {q.position}, {domainName(course.domains, q.domain)}
         </Txt>
         <Txt kind="small" color={q.isCorrect ? "good" : q.isCorrect === false ? "bad" : "muted"} style={{ fontWeight: "600" }}>
           {q.isCorrect
@@ -55,7 +57,7 @@ function Review({ question: q }: { question: ReviewQuestion }) {
           {q.flagged && <Txt kind="small" color="flag">{"  "}⚑ Flagged</Txt>}
         </Txt>
       </View>
-      <Txt kind="strong">{q.text}</Txt>
+      <QuestionText text={q.text} />
       <AnswerOptions options={q.options} correct={q.reveal.correct} selected={q.selected} />
       <Explanation {...q.reveal} />
     </Card>
@@ -66,6 +68,7 @@ function Result({ attempt }: { attempt: Attempt }) {
   const router = useRouter();
   const colors = useColors();
   const { bottom } = useSafeAreaInsets();
+  const [course] = useState(() => courseOf(attempt));
   const [questions] = useState(() => reviewQuestions(attempt));
   const [filter, setFilter] = useState<Filter>("all");
 
@@ -73,7 +76,7 @@ function Result({ attempt }: { attempt: Attempt }) {
   const score = attempt.score ?? 0;
   const submittedAt = attempt.submitted_at ?? attempt.started_at;
   const ranOut = attempt.expires_at !== null && submittedAt >= attempt.expires_at;
-  const scores = DOMAINS.map(({ id: domain }) => {
+  const scores = course.domains.map(({ id: domain }) => {
     const counted = questions.filter((q) => q.domain === domain && q.isCorrect !== null);
     return { domain, correct: counted.filter((q) => q.isCorrect).length, total: counted.length };
   }).filter((s) => s.total > 0);
@@ -84,27 +87,36 @@ function Result({ attempt }: { attempt: Attempt }) {
       contentContainerStyle={{ padding: 16, paddingBottom: bottom + 24, gap: 12 }}
       data={questions.filter(FILTERS[filter].keep)}
       keyExtractor={(q) => String(q.position)}
-      renderItem={({ item }) => <Review question={item} />}
+      renderItem={({ item }) => <Review course={course} question={item} />}
       ListEmptyComponent={<Txt color="muted">{FILTERS[filter].empty}</Txt>}
       ListHeaderComponent={
         <View style={{ gap: 16, marginBottom: 4 }}>
           <Card>
-            <Txt kind="heading">{isExam ? "Exam result" : "Practice result"}</Txt>
+            <View>
+              <Txt kind="heading">{isExam ? "Exam result" : "Practice result"}</Txt>
+              <Txt color="muted">{course.name}</Txt>
+            </View>
             <Txt style={{ fontSize: 52, lineHeight: 60, fontWeight: "700" }}>{percent(score, attempt.total)}%</Txt>
             <Txt>
               {score} of {attempt.total} correct{"  "}
-              {isExam && <PassLabel correct={score} total={attempt.total} />}
+              {isExam && <PassLabel correct={score} total={attempt.total} passPercent={course.passPercent} />}
             </Txt>
             <Txt kind="small" color="muted">
               {formatDateTime(submittedAt)}, {formatDuration(submittedAt - attempt.started_at)} used.
               {ranOut && " Time ran out, so the exam was submitted for you."}
-              {isExam && ` Pass mark ${PASS_PERCENT}%.`}
+              {isExam && ` Pass mark ${course.passPercent}%.`}
             </Txt>
-            <Button label="Back to home" onPress={() => router.dismissTo("/")} />
+            <Button
+              label="Back to home"
+              onPress={() => {
+                chooseCourse(course.id); // so the next one starts in the same course
+                router.dismissTo("/");
+              }}
+            />
           </Card>
           <Card>
             <Txt kind="heading">Score by domain</Txt>
-            <DomainBars scores={scores} />
+            <DomainBars domains={course.domains} scores={scores} />
           </Card>
           <Txt kind="heading">Review</Txt>
           <Choices<Filter>

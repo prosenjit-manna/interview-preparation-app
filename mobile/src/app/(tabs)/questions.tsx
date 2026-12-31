@@ -3,10 +3,12 @@ import { memo, useCallback, useState } from "react";
 import { FlatList, Pressable, TextInput, View } from "react-native";
 import { AnswerOptions } from "@/components/answer-options";
 import { Explanation } from "@/components/explanation";
-import { Card, Choices, Txt, useTabStyles } from "@/components/ui";
-import { DOMAINS, PROGRESS, domainName, toProgress, type Progress } from "@/lib/domains";
-import { countQuestions, listQuestions, type BankQuestion } from "@/lib/queries";
+import { QuestionText, WithCode } from "@/components/rich-text";
+import { Card, Choices, TabTitle, Txt, useTabStyles } from "@/components/ui";
+import { PROGRESS, domainName, toProgress, type Course, type Progress } from "@/lib/courses";
+import { activeCourse, countQuestions, listQuestions, type BankQuestion } from "@/lib/queries";
 import { useColors } from "@/lib/theme";
+import { useFocusData } from "@/lib/use-focus-data";
 
 const STATUS = {
   wrong: { text: "✗ Last answer wrong", color: "bad" },
@@ -16,10 +18,12 @@ const STATUS = {
 
 const QuestionCard = memo(function QuestionCard({
   question: q,
+  course,
   open,
   onToggle,
 }: {
   question: BankQuestion;
+  course: Course;
   open: boolean;
   onToggle: (id: number) => void;
 }) {
@@ -27,13 +31,13 @@ const QuestionCard = memo(function QuestionCard({
     <Card>
       <View>
         <Txt kind="small" color="muted">
-          No. {q.number}, {domainName(q.domain)}
+          No. {q.number}, {domainName(course.domains, q.domain)}
         </Txt>
         <Txt kind="small" color={STATUS[q.progress].color}>
           {STATUS[q.progress].text}
         </Txt>
       </View>
-      <Txt kind="strong">{q.text}</Txt>
+      <QuestionText text={q.text} />
       {open ? (
         <AnswerOptions options={q.options} correct={q.correct} />
       ) : (
@@ -41,7 +45,9 @@ const QuestionCard = memo(function QuestionCard({
           {q.options.map((o) => (
             <View key={o.letter} style={{ flexDirection: "row", gap: 12 }}>
               <Txt kind="strong">{o.letter}</Txt>
-              <Txt style={{ flex: 1 }}>{o.text}</Txt>
+              <Txt style={{ flex: 1 }}>
+                <WithCode text={o.text} />
+              </Txt>
             </View>
           ))}
         </View>
@@ -69,6 +75,12 @@ const QuestionCard = memo(function QuestionCard({
 });
 
 export default function Questions() {
+  const [course] = useFocusData(activeCourse);
+  // The key clears the search and domain when the course changes.
+  return <QuestionList key={course.id} course={course} />;
+}
+
+function QuestionList({ course }: { course: Course }) {
   const colors = useColors();
   const styles = useTabStyles();
   const router = useRouter();
@@ -82,14 +94,17 @@ export default function Questions() {
   // Runs when a filter changes and when the tab is opened again after answering questions.
   useFocusEffect(
     useCallback(() => {
-      const filters = { search, domain, progress };
+      const filters = { course: course.id, search, domain, progress };
       setResult({ total: countQuestions(filters), items: listQuestions(filters) });
-    }, [search, domain, progress]),
+    }, [course.id, search, domain, progress]),
   );
 
   const loadMore = () => {
     if (result.items.length === 0 || result.items.length >= result.total) return;
-    const more = listQuestions({ search, domain, progress }, result.items[result.items.length - 1].number);
+    const more = listQuestions(
+      { course: course.id, search, domain, progress },
+      result.items[result.items.length - 1].number,
+    );
     setResult({ total: result.total, items: [...result.items, ...more] });
   };
 
@@ -111,12 +126,14 @@ export default function Questions() {
       data={result.items}
       extraData={open}
       keyExtractor={(q) => String(q.id)}
-      renderItem={({ item }) => <QuestionCard question={item} open={open.has(item.id)} onToggle={toggle} />}
+      renderItem={({ item }) => (
+        <QuestionCard question={item} course={course} open={open.has(item.id)} onToggle={toggle} />
+      )}
       onEndReached={loadMore}
       onEndReachedThreshold={1}
       ListHeaderComponent={
         <View style={{ gap: 16, marginBottom: 4 }}>
-          <Txt kind="title">Questions</Txt>
+          <TabTitle title="Questions" subtitle={course.name} />
           <TextInput
             accessibilityLabel="Search questions and options"
             placeholder="Search questions and options"
@@ -142,7 +159,7 @@ export default function Questions() {
             label="Domain"
             value={domain}
             onChange={setDomain}
-            items={[{ value: null, text: "All" }, ...DOMAINS.map((d) => ({ value: d.id, text: d.name }))]}
+            items={[{ value: null, text: "All" }, ...course.domains.map((d) => ({ value: d.id, text: d.name }))]}
           />
           <Choices<Progress | null>
             label="Your answer"

@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { View, type GestureResponderEvent } from "react-native";
 import Svg, { Circle, Line, Polyline, Text as SvgText } from "react-native-svg";
-import { PASS_PERCENT } from "@/lib/domains";
 import { useColors } from "@/lib/theme";
 import { Txt } from "./ui";
 
@@ -11,7 +10,7 @@ const HEIGHT = 220;
 const PAD = { top: 12, right: 44, bottom: 28, left: 40 };
 
 /** Exam scores in the order they were submitted. The list below the chart carries the same values. */
-export function ScoreChart({ points }: { points: ScorePoint[] }) {
+export function ScoreChart({ points, passPercent }: { points: ScorePoint[]; passPercent: number }) {
   const colors = useColors();
   const [width, setWidth] = useState(0);
   const [active, setActive] = useState<number | null>(null);
@@ -55,14 +54,14 @@ export function ScoreChart({ points }: { points: ScorePoint[] }) {
             <Line
               x1={PAD.left}
               x2={width - PAD.right}
-              y1={y(PASS_PERCENT)}
-              y2={y(PASS_PERCENT)}
+              y1={y(passPercent)}
+              y2={y(passPercent)}
               stroke={colors.muted}
               strokeWidth={1.5}
               strokeDasharray="6 4"
             />
-            <SvgText x={PAD.left + 4} y={y(PASS_PERCENT) + 14} fontSize={11} fill={colors.muted}>
-              {`Pass mark ${PASS_PERCENT}%`}
+            <SvgText x={PAD.left + 4} y={y(passPercent) + 14} fontSize={11} fill={colors.muted}>
+              {`Pass mark ${passPercent}%`}
             </SvgText>
             {active !== null && active < n && (
               <Line x1={x(active)} x2={x(active)} y1={PAD.top} y2={HEIGHT - PAD.bottom} stroke={colors.muted} />

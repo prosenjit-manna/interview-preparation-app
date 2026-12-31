@@ -1,12 +1,13 @@
 import "server-only";
 import { randomInt } from "node:crypto";
 import { getDb } from "./db.ts";
-import { DOMAINS, EXAM_MINUTES, EXAM_TOTAL, PASS_PERCENT, type Progress } from "./domains.ts";
+import { examTotal, type Course, type Progress } from "./courses.ts";
 
 export type Mode = "exam" | "practice";
 
 export type Attempt = {
   id: number;
+  course: string;
   mode: Mode;
   domain: number | null;
   status: "in_progress" | "submitted";
@@ -48,8 +49,8 @@ export function percent(correct: number, total: number): number {
 }
 
 /** Compares exact counts, so 69.6% is not rounded up to a pass. */
-export function isPass(correct: number, total: number): boolean {
-  return total > 0 && correct * 100 >= PASS_PERCENT * total;
+export function isPass(correct: number, total: number, passPercent: number): boolean {
+  return total > 0 && correct * 100 >= passPercent * total;
 }
 
 function shuffle<T>(items: T[]): T[] {
@@ -73,13 +74,13 @@ export const PROGRESS_SQL = `
     WHERE is_correct IS NOT NULL AND selected <> '' GROUP BY question_id
   ) l ON l.question_id = q.id`;
 
-export function questionProgress(domain: number | null): { id: number; progress: Progress }[] {
+export function questionProgress(course: string, domain: number | null): { id: number; progress: Progress }[] {
   return getDb()
     .prepare(
       `SELECT q.id, p.progress FROM questions q JOIN (${PROGRESS_SQL}) p ON p.question_id = q.id
-       WHERE q.active = 1 AND (@domain IS NULL OR q.domain = @domain)`,
+       WHERE q.course = @course AND q.active = 1 AND (@domain IS NULL OR q.domain = @domain)`,
     )
-    .all({ domain }) as { id: number; progress: Progress }[];
+    .all({ course, domain }) as { id: number; progress: Progress }[];
 }
 
 /**
@@ -88,8 +89,8 @@ export function questionProgress(domain: number | null): { id: number; progress:
  * answered right are used only when the other two groups run out.
  * With \`only\`, every question comes from that one group.
  */
-function pickIds(count: number, domain: number | null, only: Progress | null = null): number[] {
-  const all = questionProgress(domain).filter((q) => only === null || q.progress === only);
+function pickIds(course: string, count: number, domain: number | null, only: Progress | null = null): number[] {
+  const all = questionProgress(course, domain).filter((q) => only === null || q.progress === only);
   const group = (progress: Progress) => shuffle(all.filter((q) => q.progress === progress).map((q) => q.id));
   const wrong = group("wrong");
   const half = Math.ceil(count / 2);
@@ -97,29 +98,34 @@ function pickIds(count: number, domain: number | null, only: Progress | null = n
   return shuffle(ranked.slice(0, count));
 }
 
-function createAttempt(mode: Mode, domain: number | null, ids: number[]): number {
+function createAttempt(course: Course, mode: Mode, domain: number | null, ids: number[]): number {
   const db = getDb();
   const now = Date.now();
   return db.transaction(() => {
     const { lastInsertRowid } = db
-      .prepare("INSERT INTO attempts (mode, domain, started_at, expires_at, total) VALUES (?, ?, ?, ?, ?)")
-      .run(mode, domain, now, mode === "exam" ? now + EXAM_MINUTES * 60_000 : null, ids.length);
+      .prepare("INSERT INTO attempts (course, mode, domain, started_at, expires_at, total) VALUES (?, ?, ?, ?, ?, ?)")
+      .run(course.id, mode, domain, now, mode === "exam" ? now + course.minutes * 60_000 : null, ids.length);
     const insert = db.prepare("INSERT INTO attempt_questions (attempt_id, position, question_id) VALUES (?, ?, ?)");
     ids.forEach((id, i) => insert.run(lastInsertRowid, i + 1, id));
     return Number(lastInsertRowid);
   })();
 }
 
-export function startExam(): number {
-  const ids = shuffle(DOMAINS.flatMap((d) => pickIds(d.examCount, d.id)));
-  if (ids.length !== EXAM_TOTAL) {
+export function startExam(course: Course): number {
+  const ids = shuffle(course.domains.flatMap((d) => pickIds(course.id, d.examCount, d.id)));
+  if (ids.length !== examTotal(course)) {
     throw new ExamError("There are not enough questions in the database. Run “npm run seed” first.");
   }
-  return createAttempt("exam", null, ids);
+  return createAttempt(course, "exam", null, ids);
 }
 
-export function startPractice(domain: number | null, count: number, only: Progress | null = null): number {
-  const ids = pickIds(count, domain, only);
+export function startPractice(
+  course: Course,
+  domain: number | null,
+  count: number,
+  only: Progress | null = null,
+): number {
+  const ids = pickIds(course.id, count, domain, only);
   if (ids.length === 0 && only !== null) {
     throw new ExamError(
       only === "wrong"
@@ -128,7 +134,7 @@ export function startPractice(domain: number | null, count: number, only: Progre
     );
   }
   if (ids.length === 0) throw new ExamError("There are no questions in the database. Run “npm run seed” first.");
-  return createAttempt("practice", domain, ids);
+  return createAttempt(course, "practice", domain, ids);
 }
 
 /** Scores and closes an attempt. Practice counts only the questions that were answered. */

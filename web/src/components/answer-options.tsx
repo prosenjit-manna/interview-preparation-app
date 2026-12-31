@@ -1,4 +1,5 @@
 import type { Option } from "@/lib/exam";
+import { withCode } from "./rich-text";
 
 /** Read-only options, marking the correct ones and any wrong choice in words as well as colour. */
 export function AnswerOptions({
@@ -24,7 +25,7 @@ export function AnswerOptions({
             }`}
           >
             <span className="font-medium">{letter}</span>
-            <span className="min-w-0 flex-1 basis-48 break-words">{text}</span>
+            <span className="min-w-0 flex-1 basis-48 break-words">{withCode(text)}</span>
             {label && (
               <span className={`text-sm font-medium ${right ? "text-good" : "text-bad"}`}>
                 {right ? "✓" : "✗"} {label}

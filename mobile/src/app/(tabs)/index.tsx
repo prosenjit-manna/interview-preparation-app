@@ -1,30 +1,39 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { Alert, View } from "react-native";
-import { SubmissionRow, attemptName } from "@/components/submission-list";
+import { SubmissionRow } from "@/components/submission-list";
 import { Button, Card, Choices, TabScreen, Txt } from "@/components/ui";
-import { DOMAINS, EXAM_MINUTES, EXAM_TOTAL, PASS_PERCENT, PRACTICE_COUNTS, type Progress } from "@/lib/domains";
+import { PRACTICE_COUNTS, attemptName, examTotal, type Progress } from "@/lib/courses";
 import { ExamError, questionProgress, remainingMs, startExam, startPractice } from "@/lib/exam";
 import { formatDateTime, formatDuration } from "@/lib/format";
-import { openAttempts, submissions } from "@/lib/queries";
+import { activeCourse, chooseCourse, courseOf, listCourses, openAttempts, submissions } from "@/lib/queries";
 import { useFocusData } from "@/lib/use-focus-data";
 
 function read() {
-  const progress = questionProgress(null);
+  const course = activeCourse();
+  const progress = questionProgress(course.id, null);
   return {
+    course,
+    courses: listCourses(),
     wrong: progress.filter((q) => q.progress === "wrong").length,
     unseen: progress.filter((q) => q.progress === "new").length,
-    open: openAttempts().map((a) => ({ ...a, left: remainingMs(a) })),
-    latest: submissions(null, 5),
+    open: openAttempts().map((a) => ({ ...a, own: courseOf(a), left: remainingMs(a) })),
+    latest: submissions(course.id, null, 5),
   };
 }
 
 export default function Home() {
   const router = useRouter();
-  const { wrong, unseen, open, latest } = useFocusData(read);
+  const [{ course, courses, wrong, unseen, open, latest }, refresh] = useFocusData(read);
   const [domain, setDomain] = useState<number | null>(null);
   const [count, setCount] = useState(PRACTICE_COUNTS[0]);
   const [only, setOnly] = useState<Progress | null>(null);
+
+  function switchCourse(id: string) {
+    chooseCourse(id);
+    setDomain(null); // domains differ between courses
+    refresh();
+  }
 
   function start(create: () => number) {
     try {
@@ -36,7 +45,18 @@ export default function Home() {
   }
 
   return (
-    <TabScreen title="CLF-C02 practice">
+    <TabScreen title="Exam practice">
+      {courses.length > 1 ? (
+        <Choices
+          label="Course"
+          value={course.id}
+          onChange={switchCourse}
+          items={courses.map((c) => ({ value: c.id, text: c.name }))}
+        />
+      ) : (
+        <Txt color="muted">{course.name}</Txt>
+      )}
+
       {wrong + unseen > 0 ? (
         <View style={{ gap: 8 }}>
           <Txt>New sessions favour questions you last got wrong or have not attempted.</Txt>
@@ -61,7 +81,9 @@ export default function Home() {
           {open.map((a) => (
             <Card key={a.id}>
               <View>
-                <Txt kind="strong">{attemptName(a)}</Txt>
+                <Txt kind="strong">
+                  {a.own.name}: {attemptName(a, a.own.domains)}
+                </Txt>
                 <Txt kind="small" color="muted">
                   Started {formatDateTime(a.started_at)}, {a.answered} of {a.total} answered
                   {a.left !== null && `, ${formatDuration(a.left)} left`}
@@ -76,11 +98,11 @@ export default function Home() {
       <Card>
         <Txt kind="heading">Exam</Txt>
         <Txt>
-          {EXAM_TOTAL} random questions in {EXAM_MINUTES} minutes. You see the answers after you submit. The clock keeps
+          {examTotal(course)} random questions in {course.minutes} minutes. You see the answers after you submit. The clock keeps
           running if you leave the app.
         </Txt>
         <View>
-          {DOMAINS.map((d) => (
+          {course.domains.map((d) => (
             <View key={d.id} style={{ flexDirection: "row", justifyContent: "space-between", gap: 12 }}>
               <Txt kind="small" color="muted" style={{ flex: 1 }}>
                 {d.name}
@@ -91,7 +113,7 @@ export default function Home() {
             </View>
           ))}
         </View>
-        <Button primary label="Start exam" onPress={() => start(startExam)} />
+        <Button primary label="Start exam" onPress={() => start(() => startExam(course))} />
       </Card>
 
       <Card style={{ gap: 16 }}>
@@ -101,7 +123,7 @@ export default function Home() {
           label="Domain"
           value={domain}
           onChange={setDomain}
-          items={[{ value: null, text: "All domains" }, ...DOMAINS.map((d) => ({ value: d.id, text: d.name }))]}
+          items={[{ value: null, text: "All domains" }, ...course.domains.map((d) => ({ value: d.id, text: d.name }))]}
         />
         <Choices
           label="Number of questions"
@@ -119,7 +141,7 @@ export default function Home() {
             { value: "new", text: "Only not attempted" },
           ]}
         />
-        <Button label="Start practice" onPress={() => start(() => startPractice(domain, count, only))} />
+        <Button label="Start practice" onPress={() => start(() => startPractice(course, domain, count, only))} />
       </Card>
 
       <View style={{ gap: 12 }}>
@@ -128,11 +150,10 @@ export default function Home() {
           <Txt color="muted">Your scores will show here once you submit an exam or finish a practice session.</Txt>
         )}
         {latest.map((item) => (
-          <SubmissionRow key={item.id} item={item} />
+          <SubmissionRow key={item.id} course={course} item={item} />
         ))}
         <Txt kind="small" color="muted">
-          The pass mark here is {PASS_PERCENT}% correct. AWS uses a scaled score of 700 out of 1,000, so treat it as a
-          guide.
+          The pass mark here is {course.passPercent}% correct. {course.passNote}
         </Txt>
       </View>
     </TabScreen>

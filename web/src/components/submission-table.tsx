@@ -1,18 +1,19 @@
 import Link from "next/link";
-import { domainName } from "@/lib/domains";
+import { attemptName, type Course } from "@/lib/courses";
 import { isPass, percent } from "@/lib/exam";
 import { formatDateTime, formatDuration } from "@/lib/format";
 import type { Submitted } from "@/lib/queries";
 
-export function PassLabel({ correct, total }: { correct: number; total: number }) {
-  return isPass(correct, total) ? (
+export function PassLabel({ correct, total, passPercent }: { correct: number; total: number; passPercent: number }) {
+  return isPass(correct, total, passPercent) ? (
     <span className="font-medium text-good">✓ Pass</span>
   ) : (
     <span className="font-medium text-bad">✗ Fail</span>
   );
 }
 
-export function SubmissionTable({ items }: { items: Submitted[] }) {
+/** Attempts of one course. */
+export function SubmissionTable({ course, items }: { course: Course; items: Submitted[] }) {
   return (
     <div className="card overflow-x-auto">
       <table className="w-full text-left whitespace-nowrap">
@@ -33,14 +34,16 @@ export function SubmissionTable({ items }: { items: Submitted[] }) {
                   {formatDateTime(a.submitted_at)}
                 </Link>
               </td>
-              <td className="px-4 py-3">
-                {a.mode === "exam" ? "Exam" : `Practice, ${a.domain ? domainName(a.domain) : "all domains"}`}
-              </td>
+              <td className="px-4 py-3">{attemptName(a, course.domains)}</td>
               <td className="px-4 py-3">
                 {percent(a.score, a.total)}% <span className="text-muted">({a.score} of {a.total})</span>
               </td>
               <td className="px-4 py-3">
-                {a.mode === "exam" ? <PassLabel correct={a.score} total={a.total} /> : <span className="text-muted">Not graded</span>}
+                {a.mode === "exam" ? (
+                  <PassLabel correct={a.score} total={a.total} passPercent={course.passPercent} />
+                ) : (
+                  <span className="text-muted">Not graded</span>
+                )}
               </td>
               <td className="px-4 py-3">{formatDuration(a.submitted_at - a.started_at)}</td>
             </tr>

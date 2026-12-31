@@ -1,7 +1,13 @@
-import { domainName } from "@/lib/domains";
+import { domainName, type Domain } from "@/lib/courses";
 
 /** Percent correct per domain, with the counts written out beside each bar. */
-export function DomainBars({ scores }: { scores: { domain: number; correct: number; total: number }[] }) {
+export function DomainBars({
+  domains,
+  scores,
+}: {
+  domains: Domain[];
+  scores: { domain: number; correct: number; total: number }[];
+}) {
   return (
     <ul className="space-y-4">
       {scores.map(({ domain, correct, total }) => {
@@ -9,7 +15,7 @@ export function DomainBars({ scores }: { scores: { domain: number; correct: numb
         return (
           <li key={domain}>
             <div className="mb-1 flex flex-wrap justify-between gap-x-4">
-              <span>{domainName(domain)}</span>
+              <span>{domainName(domains, domain)}</span>
               <span className="tabular-nums">
                 <strong className="font-semibold">{value}%</strong>{" "}
                 <span className="text-muted">

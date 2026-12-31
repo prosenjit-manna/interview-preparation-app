@@ -1,15 +1,20 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { FlatList, View } from "react-native";
 import { SubmissionRow } from "@/components/submission-list";
-import { Choices, Txt, useTabStyles } from "@/components/ui";
+import { Choices, TabTitle, useTabStyles, Txt } from "@/components/ui";
 import type { Mode } from "@/lib/exam";
-import { submissions } from "@/lib/queries";
+import { activeCourse, submissions } from "@/lib/queries";
 import { useFocusData } from "@/lib/use-focus-data";
+
+function read() {
+  const course = activeCourse();
+  return { course, all: submissions(course.id, null) };
+}
 
 export default function Submissions() {
   const styles = useTabStyles();
   const [mode, setMode] = useState<Mode | null>(null);
-  const all = useFocusData(useCallback(() => submissions(null), []));
+  const [{ course, all }] = useFocusData(read);
   const items = mode === null ? all : all.filter((a) => a.mode === mode);
 
   return (
@@ -19,10 +24,10 @@ export default function Submissions() {
       contentContainerStyle={[styles.content, { gap: 12 }]}
       data={items}
       keyExtractor={(item) => String(item.id)}
-      renderItem={({ item }) => <SubmissionRow item={item} />}
+      renderItem={({ item }) => <SubmissionRow course={course} item={item} />}
       ListHeaderComponent={
         <View style={{ gap: 16, marginBottom: 4 }}>
-          <Txt kind="title">Submissions</Txt>
+          <TabTitle title="Submissions" subtitle={course.name} />
           <Choices<Mode | null>
             label="Show"
             value={mode}

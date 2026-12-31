@@ -1,4 +1,4 @@
-# CLF-C02 exam practice app: task tracker
+# Exam practice app: task tracker
 
 A box is ticked only once that item works.
 
@@ -56,6 +56,44 @@ A box is ticked only once that item works.
 - [x] 8.7 Result review, submissions, history, and all questions with search and filters
 - [x] 8.8 Checked on an iOS simulator and an Android emulator, in light and dark
 
+## Multiple courses
+
+Each course is one Markdown file in `questions/`. Adding a course needs a new file, not code changes.
+
+### Phase 9: Question files
+- [x] 9.1 Create `questions/` and move the Cloud Practitioner file there, with a header
+- [x] 9.2 Parser reads the header, any number of domains, and code in questions
+- [x] 9.3 All 950 Cloud Practitioner questions keep the same keys as before
+- [x] 9.4 `npm run seed -- --check` checks every file without importing
+- [x] 9.5 `questions/README.md`: how to add a question or a course
+
+### Phase 10: JavaScript course
+- [x] 10.1 `questions/javascript.md` from the MIT-licensed set, with credit and licence text
+- [x] 10.2 Sort into four domains, each with more questions than an exam needs
+- [x] 10.3 Run the code samples in Node.js and compare with the stated answers; correct or note any that differ
+
+### Phase 11: Web app
+- [x] 11.1 Database upgrade with backup, existing results kept
+- [x] 11.2 Seeder imports every file in `questions/`
+- [x] 11.3 Exam engine, scoring and queries work per course
+- [x] 11.4 Course switcher in the header, choice remembered
+- [x] 11.5 Home, submissions, history, questions and results show the right course
+- [x] 11.6 Code blocks and inline code display properly
+- [x] 11.7 App title changed to "Exam practice"
+
+### Phase 12: Mobile app
+- [x] 12.1 `npm run questions` bundles every course
+- [ ] 12.2 On-device database upgrade, existing results kept
+- [ ] 12.3 Exam engine, scoring and queries work per course
+- [ ] 12.4 Course switcher on the home screen, choice remembered
+- [ ] 12.5 All screens show the right course, and code displays properly
+- [ ] 12.6 App name changed to "Exam practice", app ID unchanged
+
+### Phase 13: Final check
+- [ ] 13.1 Lint, type checks, web build and mobile release build pass
+- [ ] 13.2 Full run-through of both courses in both apps
+- [ ] 13.3 `readme.md`, `mobile/README.md` and the tracker's setup steps updated
+
 ## Setup and run
 
 ### Web app
@@ -70,7 +108,8 @@ npm run dev
 
 Open <http://localhost:3000>.
 
-- **Update the questions:** edit `docs/aws-clf-c02-questions-answers.md`, then run `npm run seed` again. Your results are kept.
+- **Update the questions:** edit or add a file in `questions/`, then run `npm run seed` again. Your results are kept. `npm run seed -- --check` only checks the files.
+- **Upgrade from the single-course version:** happens the first time the app or the seeder runs. A copy of the old database is saved as `web/data/app-before-courses.db`.
 - **Your data:** everything is in `web/data/`, which git ignores. To back it up, stop the app and copy that folder.
 - **Faster version:** run `npm run build`, then `npm start`.
 
@@ -85,5 +124,5 @@ npm start
 
 Then press `i` for iOS or `a` for Android, or scan the QR code with the Expo Go app on your phone. Expo Go must support Expo SDK 58.
 
-- **Update the questions:** edit the Markdown file, then run `npm run questions`. The app imports them the next time it starts.
+- **Update the questions:** edit or add a file in `questions/`, then run `npm run questions`. The app imports them the next time it starts.
 - **Your data:** it stays on the phone and is separate from the web app. Deleting the app (or Expo Go) deletes it.

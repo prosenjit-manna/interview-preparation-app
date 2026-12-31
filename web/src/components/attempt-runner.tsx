@@ -4,8 +4,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnswerOptions } from "@/components/answer-options";
 import { Explanation } from "@/components/explanation";
+import { QuestionText, withCode } from "@/components/rich-text";
 import { checkAnswer, saveAnswer, setFlag, submitAttempt } from "@/lib/actions";
-import { domainName } from "@/lib/domains";
+import { domainName, type Course } from "@/lib/courses";
 import type { ActionResult, LiveQuestion, Mode } from "@/lib/exam";
 
 const UNREACHABLE = "Could not reach the app. Check that it is still running, then try again.";
@@ -46,11 +47,13 @@ function Countdown({ remaining, onEnd }: { remaining: number; onEnd: () => void 
 
 export function AttemptRunner({
   id,
+  course,
   mode,
   initialQuestions,
   initialRemaining,
 }: {
   id: number;
+  course: Course;
   mode: Mode;
   initialQuestions: LiveQuestion[];
   initialRemaining: number | null;
@@ -158,7 +161,7 @@ export function AttemptRunner({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
         <p className="mr-auto font-medium">
-          {mode === "exam" ? "Exam" : "Practice"}{" "}
+          {course.name}, {mode === "exam" ? "exam" : "practice"}{" "}
           <span className="font-normal text-muted tabular-nums">
             {done} of {questions.length} answered
           </span>
@@ -180,7 +183,7 @@ export function AttemptRunner({
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
             <p>
               Question {index + 1} of {questions.length}
-              {mode === "practice" && `, ${domainName(question.domain)}`}
+              {mode === "practice" && `, ${domainName(course.domains, question.domain)}`}
             </p>
             <button
               onClick={toggleFlag}
@@ -190,14 +193,7 @@ export function AttemptRunner({
               ⚑ {question.flagged ? "Flagged for review" : "Flag for review"}
             </button>
           </div>
-          <h1
-            id="question"
-            ref={heading}
-            tabIndex={-1}
-            className="text-lg leading-relaxed font-medium break-words outline-none"
-          >
-            {question.text}
-          </h1>
+          <QuestionText key={question.position} as="h1" large id="question" headingRef={heading} text={question.text} />
 
           {question.reveal ? (
             <AnswerOptions options={question.options} correct={question.reveal.correct} selected={question.selected} />
@@ -227,7 +223,7 @@ export function AttemptRunner({
                       className="mt-1 size-4 shrink-0 accent-accent"
                     />
                     <span className="font-medium">{letter}</span>
-                    <span className="min-w-0 break-words">{text}</span>
+                    <span className="min-w-0 break-words">{withCode(text)}</span>
                   </label>
                 );
               })}

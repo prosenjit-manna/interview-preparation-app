@@ -1,11 +1,11 @@
 import { View } from "react-native";
-import { domainName } from "@/lib/domains";
+import { domainName, type Domain } from "@/lib/courses";
 import { percent, type DomainScore } from "@/lib/exam";
 import { useColors } from "@/lib/theme";
 import { Txt } from "./ui";
 
 /** Percent correct per domain, with the counts written out above each bar. */
-export function DomainBars({ scores }: { scores: DomainScore[] }) {
+export function DomainBars({ domains, scores }: { domains: Domain[]; scores: DomainScore[] }) {
   const colors = useColors();
   return (
     <View style={{ gap: 16 }}>
@@ -13,7 +13,7 @@ export function DomainBars({ scores }: { scores: DomainScore[] }) {
         const value = percent(correct, total);
         return (
           <View key={domain} accessible style={{ gap: 4 }}>
-            <Txt>{domainName(domain)}</Txt>
+            <Txt>{domainName(domains, domain)}</Txt>
             <Txt kind="small" color="muted">
               <Txt kind="strong">{value}%</Txt> ({correct} of {total})
             </Txt>

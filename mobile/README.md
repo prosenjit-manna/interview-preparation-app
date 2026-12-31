@@ -1,4 +1,4 @@
-# CLF-C02 practice: mobile app
+# Exam practice: mobile app
 
 A React Native (Expo SDK 58) app for iOS and Android. It works offline, and results stay on the phone. Everything below runs on your own computer; no cloud build service is used.
 
@@ -34,7 +34,7 @@ Press `i` for the iOS simulator or `a` for the Android emulator, or scan the QR 
 |---|---|
 | `npm start` | Starts the dev server |
 | `npm run typecheck` | Checks the TypeScript types |
-| `npm run questions` | Rebuilds `assets/questions.json` after you edit [the question bank](../docs/aws-clf-c02-questions-answers.md) |
+| `npm run questions` | Rebuilds `assets/questions.json` after you edit or add a file in [questions](../questions/README.md) |
 | `npx expo install --check` | Checks that package versions match the Expo SDK |
 
 Add packages with `npx expo install <package>`, not `npm install <package>`, so you get a version that works with this SDK. A wrong version can work in Expo Go and still break a native build.

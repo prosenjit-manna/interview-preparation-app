@@ -4,7 +4,10 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { AnswerOptions } from "@/components/answer-options";
 import { Explanation } from "@/components/explanation";
-import { DOMAINS, PROGRESS, domainName, toProgress } from "@/lib/domains";
+import { NoCourse } from "@/components/no-course";
+import { QuestionText, withCode } from "@/components/rich-text";
+import { activeCourse } from "@/lib/active-course";
+import { PROGRESS, domainName, toProgress } from "@/lib/courses";
 import { searchQuestions } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Questions" };
@@ -15,9 +18,12 @@ export default async function QuestionsPage({ searchParams }: PageProps<"/questi
   await connection();
   const params = await searchParams;
   const search = text(params.q).trim();
-  const domain = DOMAINS.find((d) => String(d.id) === text(params.domain))?.id ?? null;
+  const course = await activeCourse();
+  if (!course) return <NoCourse />;
+  const domain = course.domains.find((d) => String(d.id) === text(params.domain))?.id ?? null;
   const progress = toProgress(params.progress);
   const { questions, total, pages, page } = searchQuestions(
+    course.id,
     search,
     domain,
     progress,
@@ -35,9 +41,12 @@ export default async function QuestionsPage({ searchParams }: PageProps<"/questi
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-semibold tracking-tight">Questions</h1>
+      <div>
+        <h1 className="text-3xl font-semibold tracking-tight">Questions</h1>
+        <p className="text-muted">{course.name}</p>
+      </div>
       <Form
-        key={`${search}|${domain}|${progress}`}
+        key={`${course.id}|${search}|${domain}|${progress}`}
         action="/questions"
         className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_17rem_11rem_auto]"
       >
@@ -49,7 +58,7 @@ export default async function QuestionsPage({ searchParams }: PageProps<"/questi
           <span className="text-sm text-muted">Domain</span>
           <select name="domain" defaultValue={domain ?? ""} className="field">
             <option value="">All domains</option>
-            {DOMAINS.map((d) => (
+            {course.domains.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.name}
               </option>
@@ -81,18 +90,18 @@ export default async function QuestionsPage({ searchParams }: PageProps<"/questi
           <li key={q.id} className="card space-y-3 p-5">
             <p className="flex flex-wrap gap-x-4 text-sm text-muted">
               <span>
-                No. {q.number}, {domainName(q.domain)}
+                No. {q.number}, {domainName(course.domains, q.domain)}
               </span>
               {q.progress === "wrong" && <span className="font-medium text-bad">✗ Last answer wrong</span>}
               {q.progress === "right" && <span className="font-medium text-good">✓ Last answer right</span>}
               {q.progress === "new" && <span>Not attempted</span>}
             </p>
-            <h2 className="leading-relaxed font-medium break-words">{q.text}</h2>
+            <QuestionText as="h2" text={q.text} />
             <ul className="space-y-1">
               {q.options.map((o) => (
                 <li key={o.letter} className="flex gap-3">
                   <span className="font-medium">{o.letter}</span>
-                  <span className="min-w-0 break-words">{o.text}</span>
+                  <span className="min-w-0 break-words">{withCode(o.text)}</span>
                 </li>
               ))}
             </ul>

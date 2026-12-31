@@ -5,8 +5,9 @@ import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from "react-native-
 import { AnswerOptions } from "@/components/answer-options";
 import { Explanation } from "@/components/explanation";
 import { Missing } from "@/components/missing";
+import { QuestionText, WithCode, spoken } from "@/components/rich-text";
 import { Button, Txt } from "@/components/ui";
-import { domainName } from "@/lib/domains";
+import { domainName } from "@/lib/courses";
 import {
   ClosedError,
   ExamError,
@@ -19,6 +20,7 @@ import {
   type Attempt,
   type LiveQuestion,
 } from "@/lib/exam";
+import { courseOf } from "@/lib/queries";
 import { useColors } from "@/lib/theme";
 
 const PICK_WORD: Record<number, string> = { 2: "two", 3: "three" };
@@ -65,6 +67,7 @@ function Runner({ attempt }: { attempt: Attempt }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const scroll = useRef<ScrollViewInstance>(null);
+  const [course] = useState(() => courseOf(attempt));
   const [questions, setQuestions] = useState(() => liveQuestions(attempt));
   const [index, setIndex] = useState(() =>
     Math.max(0, questions.findIndex((q) => (isExam ? !q.selected : !q.reveal))),
@@ -143,7 +146,7 @@ function Runner({ attempt }: { attempt: Attempt }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.page }}>
-      <Stack.Screen options={{ title: isExam ? "Exam" : "Practice" }} />
+      <Stack.Screen options={{ title: `${course.name}, ${isExam ? "exam" : "practice"}` }} />
       <View
         style={{
           flexDirection: "row",
@@ -167,7 +170,7 @@ function Runner({ attempt }: { attempt: Attempt }) {
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
           <Txt kind="small" color="muted" style={{ flex: 1 }}>
             Question {index + 1} of {questions.length}
-            {!isExam && `, ${domainName(question.domain)}`}
+            {!isExam && `, ${domainName(course.domains, question.domain)}`}
           </Txt>
           <Pressable
             accessibilityRole="button"
@@ -193,9 +196,7 @@ function Runner({ attempt }: { attempt: Attempt }) {
           </Pressable>
         </View>
 
-        <Txt kind="strong" accessibilityRole="header" style={{ fontSize: 18, lineHeight: 27 }}>
-          {question.text}
-        </Txt>
+        <QuestionText key={question.position} large text={question.text} />
 
         {question.reveal ? (
           <AnswerOptions options={question.options} correct={question.reveal.correct} selected={question.selected} />
@@ -214,7 +215,7 @@ function Runner({ attempt }: { attempt: Attempt }) {
                   key={letter}
                   accessibilityRole={question.pick === 1 ? "radio" : "checkbox"}
                   accessibilityState={{ checked, disabled: full }}
-                  accessibilityLabel={`${letter}. ${text}`}
+                  accessibilityLabel={`${letter}. ${spoken(text)}`}
                   disabled={full}
                   onPress={() => choose(letter)}
                   style={{
@@ -249,7 +250,9 @@ function Runner({ attempt }: { attempt: Attempt }) {
                     )}
                   </View>
                   <Txt kind="strong">{letter}</Txt>
-                  <Txt style={{ flex: 1 }}>{text}</Txt>
+                  <Txt style={{ flex: 1 }}>
+                    <WithCode text={text} />
+                  </Txt>
                 </Pressable>
               );
             })}

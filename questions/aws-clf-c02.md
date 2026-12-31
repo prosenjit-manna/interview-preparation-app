@@ -1,3 +1,12 @@
+---
+id: aws-clf-c02
+name: AWS Cloud Practitioner
+exam-questions: 16, 19, 22, 8
+exam-minutes: 90
+pass-percent: 70
+pass-note: AWS uses a scaled score of 700 out of 1,000, so treat it as a guide.
+---
+
 # AWS Certified Cloud Practitioner (CLF-C02): Questions and Answers
 
 950 unique AWS practice questions, merged from 1,749 source questions. Pick your answer, then click **Show answer** to check it.

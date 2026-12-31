@@ -1,19 +1,14 @@
 import { useRouter } from "expo-router";
 import { Pressable } from "react-native";
-import { domainName } from "@/lib/domains";
-import { isPass, percent, type Attempt } from "@/lib/exam";
+import { attemptName, type Course } from "@/lib/courses";
+import { isPass, percent } from "@/lib/exam";
 import { formatDateTime, formatDuration } from "@/lib/format";
 import type { Submitted } from "@/lib/queries";
 import { useColors } from "@/lib/theme";
 import { Txt } from "./ui";
 
-export function attemptName(attempt: Attempt): string {
-  if (attempt.mode === "exam") return "Exam";
-  return `Practice, ${attempt.domain ? domainName(attempt.domain) : "all domains"}`;
-}
-
-export function PassLabel({ correct, total }: { correct: number; total: number }) {
-  const pass = isPass(correct, total);
+export function PassLabel({ correct, total, passPercent }: { correct: number; total: number; passPercent: number }) {
+  const pass = isPass(correct, total, passPercent);
   return (
     <Txt kind="strong" color={pass ? "good" : "bad"}>
       {pass ? "✓ Pass" : "✗ Fail"}
@@ -21,7 +16,7 @@ export function PassLabel({ correct, total }: { correct: number; total: number }
   );
 }
 
-export function SubmissionRow({ item }: { item: Submitted }) {
+export function SubmissionRow({ course, item }: { course: Course; item: Submitted }) {
   const router = useRouter();
   const colors = useColors();
   return (
@@ -39,13 +34,13 @@ export function SubmissionRow({ item }: { item: Submitted }) {
         opacity: pressed ? 0.7 : 1,
       })}
     >
-      <Txt kind="strong">{attemptName(item)}</Txt>
+      <Txt kind="strong">{attemptName(item, course.domains)}</Txt>
       <Txt>
         {percent(item.score, item.total)}% ({item.score} of {item.total})
         {item.mode === "exam" && (
           <>
             {"  "}
-            <PassLabel correct={item.score} total={item.total} />
+            <PassLabel correct={item.score} total={item.total} passPercent={course.passPercent} />
           </>
         )}
       </Txt>

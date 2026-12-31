@@ -1,9 +1,12 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { PRACTICE_COUNTS, toProgress } from "./domains.ts";
+import { COURSE_COOKIE } from "./active-course.ts";
+import { PRACTICE_COUNTS, toProgress } from "./courses.ts";
 import * as exam from "./exam.ts";
 import type { ActionResult, Reveal } from "./exam.ts";
+import { listCourses } from "./queries.ts";
 
 /** Turns expected problems into messages the page can show. */
 function attempt<T extends object>(work: () => T): ActionResult<T> {
@@ -19,19 +22,37 @@ function attempt<T extends object>(work: () => T): ActionResult<T> {
 
 export type StartState = { error: string } | null;
 
-export async function startExam(): Promise<StartState> {
-  const result = attempt(() => ({ id: exam.startExam() }));
+/** The course comes from the form, so a start always matches the page it was pressed on. */
+const chosenCourse = (form: FormData) => listCourses().find((c) => c.id === form.get("course"));
+const NO_COURSE = "This course is no longer available. Reload the page and choose another.";
+
+/** Switches course and opens a page for it. Only the main pages make sense in another course. */
+export async function chooseCourse(id: string, from: string) {
+  if (listCourses().some((c) => c.id === id)) {
+    (await cookies()).set(COURSE_COOKIE, id, { maxAge: 60 * 60 * 24 * 365, httpOnly: true, sameSite: "lax" });
+  }
+  redirect(["/submissions", "/history", "/questions"].includes(from) ? from : "/");
+}
+
+export async function startExam(_previous: StartState, form: FormData): Promise<StartState> {
+  const course = chosenCourse(form);
+  if (!course) return { error: NO_COURSE };
+  const result = attempt(() => ({ id: exam.startExam(course) }));
   if (!result.ok) return { error: result.error };
   redirect(`/attempts/${result.id}`);
 }
 
 export async function startPractice(_previous: StartState, form: FormData): Promise<StartState> {
+  const course = chosenCourse(form);
+  if (!course) return { error: NO_COURSE };
   const domain = Number(form.get("domain"));
   const count = Number(form.get("count"));
-  if (![0, 1, 2, 3, 4].includes(domain) || !PRACTICE_COUNTS.includes(count)) {
+  if ((domain !== 0 && !course.domains.some((d) => d.id === domain)) || !PRACTICE_COUNTS.includes(count)) {
     return { error: "Choose a domain and a number of questions." };
   }
-  const result = attempt(() => ({ id: exam.startPractice(domain || null, count, toProgress(form.get("only"))) }));
+  const result = attempt(() => ({
+    id: exam.startPractice(course, domain || null, count, toProgress(form.get("only"))),
+  }));
   if (!result.ok) return { error: result.error };
   redirect(`/attempts/${result.id}`);
 }

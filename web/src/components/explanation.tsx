@@ -1,22 +1,20 @@
 import { Fragment, type ReactNode } from "react";
+import { CodeBlock, splitCode, withCode } from "./rich-text";
 
-/** Renders bold text, <url> links and bare links. Everything else stays plain text. */
+/** Renders `code`, bold text, <url> links and bare links. Everything else stays plain text. */
 function inline(text: string): ReactNode[] {
-  return text
-    .replace(/<br\s*\/?>/g, " ")
-    .split(/(\*\*[^*]+\*\*|<https?:[^>\s]+>|https?:[^\s<>]+)/)
-    .map((part, i) => {
-      if (part.startsWith("**") && part.length > 4) return <strong key={i}>{part.slice(2, -2)}</strong>;
-      if (/^<?https?:/.test(part)) {
-        const url = part.replace(/^<|>$/g, "");
-        return (
-          <a key={i} href={url} target="_blank" rel="noreferrer" className="link break-all">
-            {url}
-          </a>
-        );
-      }
-      return <Fragment key={i}>{part}</Fragment>;
-    });
+  return text.split(/(`[^`]+`|\*\*[^*]+\*\*|<https?:[^>\s]+>|https?:[^\s<>]+)/).map((part, i) => {
+    if (part.startsWith("**") && part.length > 4) return <strong key={i}>{withCode(part.slice(2, -2))}</strong>;
+    if (/^<?https?:/.test(part)) {
+      const url = part.replace(/^<|>$/g, "");
+      return (
+        <a key={i} href={url} target="_blank" rel="noreferrer" className="link break-all">
+          {url}
+        </a>
+      );
+    }
+    return <Fragment key={i}>{part.startsWith("`") ? withCode(part) : part.replace(/<br\s*\/?>/g, " ")}</Fragment>;
+  });
 }
 
 export function Explanation({ notes, explanation }: { notes: string[]; explanation: string }) {
@@ -28,7 +26,17 @@ export function Explanation({ notes, explanation }: { notes: string[]; explanati
           {inline(note)}
         </p>
       ))}
-      {explanation
+      {splitCode(explanation).map((part, i) =>
+        i % 2 ? <CodeBlock key={i} code={part} /> : <Lines key={i} text={part} />,
+      )}
+    </div>
+  );
+}
+
+function Lines({ text }: { text: string }) {
+  return (
+    <>
+      {text
         .split("\n")
         .filter((line) => line.trim())
         .map((line, i) => {
@@ -44,6 +52,6 @@ export function Explanation({ notes, explanation }: { notes: string[]; explanati
             <p key={i}>{inline(line)}</p>
           );
         })}
-    </div>
+    </>
   );
 }

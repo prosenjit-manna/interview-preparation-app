@@ -146,7 +146,16 @@ export function useTabStyles() {
   };
 }
 
-export function TabScreen({ title, children }: { title: string; children: ReactNode }) {
+export function TabTitle({ title, subtitle }: { title: string; subtitle?: string }) {
+  return (
+    <View>
+      <Txt kind="title">{title}</Txt>
+      {subtitle && <Txt color="muted">{subtitle}</Txt>}
+    </View>
+  );
+}
+
+export function TabScreen({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
   const styles = useTabStyles();
   return (
     <ScrollView
@@ -154,7 +163,7 @@ export function TabScreen({ title, children }: { title: string; children: ReactN
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={[styles.content, { gap: 24 }]}
     >
-      <Txt kind="title">{title}</Txt>
+      <TabTitle title={title} subtitle={subtitle} />
       {children}
     </ScrollView>
   );

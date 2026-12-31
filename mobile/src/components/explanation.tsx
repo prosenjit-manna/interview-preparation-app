@@ -1,17 +1,18 @@
 import { Linking, View } from "react-native";
 import { useColors } from "@/lib/theme";
+import { CodeBlock, WithCode, splitCode } from "./rich-text";
 import { Txt } from "./ui";
 
-/** Shows bold text, <url> links and bare links. Everything else stays plain text. */
+/** Shows `code`, bold text, <url> links and bare links. Everything else stays plain text. */
 function Line({ text }: { text: string }) {
-  const parts = text.replace(/<br\s*\/?>/g, " ").split(/(\*\*[^*]+\*\*|<https?:[^>\s]+>|https?:[^\s<>]+)/);
+  const parts = text.split(/(`[^`]+`|\*\*[^*]+\*\*|<https?:[^>\s]+>|https?:[^\s<>]+)/);
   return (
     <Txt>
       {parts.map((part, i) => {
         if (part.startsWith("**") && part.length > 4) {
           return (
             <Txt key={i} kind="strong">
-              {part.slice(2, -2)}
+              <WithCode text={part.slice(2, -2)} />
             </Txt>
           );
         }
@@ -29,7 +30,7 @@ function Line({ text }: { text: string }) {
             </Txt>
           );
         }
-        return part;
+        return part.startsWith("`") ? <WithCode key={i} text={part} /> : part.replace(/<br\s*\/?>/g, " ");
       })}
     </Txt>
   );
@@ -45,7 +46,17 @@ export function Explanation({ notes, explanation }: { notes: string[]; explanati
           <Line text={note} />
         </View>
       ))}
-      {explanation
+      {splitCode(explanation).map((part, i) =>
+        i % 2 ? <CodeBlock key={i} code={part} /> : <Lines key={i} text={part} />,
+      )}
+    </View>
+  );
+}
+
+function Lines({ text }: { text: string }) {
+  return (
+    <>
+      {text
         .split("\n")
         .filter((line) => line.trim())
         .map((line, i) => {
@@ -60,6 +71,6 @@ export function Explanation({ notes, explanation }: { notes: string[]; explanati
             </View>
           );
         })}
-    </View>
+    </>
   );
 }

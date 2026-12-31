@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { AttemptRunner } from "@/components/attempt-runner";
 import { getAttempt, liveQuestions, remainingMs } from "@/lib/exam";
+import { courseOf } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Questions in progress" };
 
@@ -16,6 +17,7 @@ export default async function AttemptPage({ params }: PageProps<"/attempts/[id]"
     <AttemptRunner
       key={attempt.id}
       id={attempt.id}
+      course={courseOf(attempt)}
       mode={attempt.mode}
       initialQuestions={liveQuestions(attempt)}
       initialRemaining={remainingMs(attempt)}

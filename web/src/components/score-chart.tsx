@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type PointerEvent } from "react";
-import { PASS_PERCENT } from "@/lib/domains";
 
 export type ScorePoint = { id: number; percent: number; day: string; label: string };
 
@@ -12,7 +11,7 @@ const x = (i: number, n: number) => PAD.left + (n === 1 ? 0.5 : i / (n - 1)) * (
 const y = (value: number) => PAD.top + (1 - value / 100) * (H - PAD.top - PAD.bottom);
 
 /** Exam scores in the order they were submitted. The table below the chart carries the same values. */
-export function ScoreChart({ points }: { points: ScorePoint[] }) {
+export function ScoreChart({ points, passPercent }: { points: ScorePoint[]; passPercent: number }) {
   const [active, setActive] = useState<number | null>(null);
   const n = points.length;
   const last = points[n - 1];
@@ -48,14 +47,14 @@ export function ScoreChart({ points }: { points: ScorePoint[] }) {
           <line
             x1={PAD.left}
             x2={W - PAD.right}
-            y1={y(PASS_PERCENT)}
-            y2={y(PASS_PERCENT)}
+            y1={y(passPercent)}
+            y2={y(passPercent)}
             strokeWidth={1.5}
             strokeDasharray="6 4"
             className="stroke-muted"
           />
-          <text x={PAD.left + 6} y={y(PASS_PERCENT) + 15} className="fill-muted">
-            Pass mark {PASS_PERCENT}%
+          <text x={PAD.left + 6} y={y(passPercent) + 15} className="fill-muted">
+            Pass mark {passPercent}%
           </text>
           {shown && active !== null && (
             <line x1={x(active, n)} x2={x(active, n)} y1={PAD.top} y2={H - PAD.bottom} className="stroke-muted" />

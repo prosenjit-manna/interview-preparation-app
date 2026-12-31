@@ -7,6 +7,7 @@
   --ink: #17202b;
   --muted: #586473;
   --line: #d8dee5;
+  --code: #eef1f5;
   --accent: #1d5fb4;
   --accent-ink: #ffffff;
   --accent-soft: #e6effa;
@@ -26,6 +27,7 @@
     --ink: #e8ecf1;
     --muted: #a0abb8;
     --line: #333d49;
+  --code: #12181f;
     --accent: #7db3f5;
     --accent-ink: #0d1722;
     --accent-soft: #1f3149;
@@ -45,6 +47,7 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-code: var(--code);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);

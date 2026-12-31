@@ -1,6 +1,7 @@
 import { View } from "react-native";
 import type { Option } from "@/lib/exam";
 import { useColors } from "@/lib/theme";
+import { WithCode } from "./rich-text";
 import { Txt } from "./ui";
 
 /** Read-only options, marking the correct ones and any wrong choice in words as well as colour. */
@@ -36,7 +37,9 @@ export function AnswerOptions({
           >
             <Txt kind="strong">{letter}</Txt>
             <View style={{ flex: 1 }}>
-              <Txt>{text}</Txt>
+              <Txt>
+                <WithCode text={text} />
+              </Txt>
               {label && (
                 <Txt kind="small" color={right ? "good" : "bad"} style={{ fontWeight: "600" }}>
                   {label}
