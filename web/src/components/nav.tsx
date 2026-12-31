@@ -19,7 +19,7 @@ export function Nav({ courses, active: course }: { courses: { id: string; name: 
         className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3"
       >
         <Link href="/" className="py-1 font-semibold">
-          Exam practice
+          BeReady App
         </Link>
         <div className="mr-auto">
           <CourseSwitcher courses={courses} active={course} />

@@ -1,4 +1,4 @@
-# Exam practice app: task tracker
+# BeReady App: task tracker
 
 A box is ticked only once that item works.
 
@@ -79,7 +79,7 @@ Each course is one Markdown file in `questions/`. Adding a course needs a new fi
 - [x] 11.4 Course switcher in the header, choice remembered
 - [x] 11.5 Home, submissions, history, questions and results show the right course
 - [x] 11.6 Code blocks and inline code display properly
-- [x] 11.7 App title changed to "Exam practice"
+- [x] 11.7 App title changed to "BeReady App"
 
 ### Phase 12: Mobile app
 - [x] 12.1 `npm run questions` bundles every course
@@ -87,7 +87,7 @@ Each course is one Markdown file in `questions/`. Adding a course needs a new fi
 - [ ] 12.3 Exam engine, scoring and queries work per course
 - [ ] 12.4 Course switcher on the home screen, choice remembered
 - [ ] 12.5 All screens show the right course, and code displays properly
-- [ ] 12.6 App name changed to "Exam practice", app ID unchanged
+- [ ] 12.6 App name changed to "BeReady App", app ID unchanged
 
 ### Phase 13: Final check
 - [ ] 13.1 Lint, type checks, web build and mobile release build pass

@@ -45,7 +45,7 @@ export default function Home() {
   }
 
   return (
-    <TabScreen title="Exam practice">
+    <TabScreen title="BeReady App">
       {courses.length > 1 ? (
         <Choices
           label="Course"

@@ -1,4 +1,4 @@
-# Exam practice: mobile app
+# BeReady App: mobile app
 
 A React Native (Expo SDK 58) app for iOS and Android. It works offline, and results stay on the phone. Everything below runs on your own computer; no cloud build service is used.
 

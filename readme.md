@@ -1,4 +1,6 @@
-# Exam practice
+# BeReady App
+
+Make perfect yourself and be ready for interview.
 
 Practice exams for several courses, with a web app and a mobile app that have the same features. I started it to prepare for the AWS Certified Cloud Practitioner exam (CLF-C02).
 

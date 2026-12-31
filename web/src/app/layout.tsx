@@ -6,8 +6,8 @@ import { listCourses } from "@/lib/queries";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Exam practice", template: "%s | Exam practice" },
-  description: "Timed practice exams with results and history",
+  title: { default: "BeReady App", template: "%s | BeReady App" },
+  description: "Make perfect yourself and be ready for interview",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
