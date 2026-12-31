@@ -8,6 +8,9 @@ Practice exams for several courses, with a web app and a mobile app that have th
 |---|---|
 | [AWS Cloud Practitioner](questions/aws-clf-c02.md) | 950 |
 | [JavaScript](questions/javascript.md) | 155 |
+| [JavaScript Interview](questions/javascript-interview.md) | 83 |
+
+There are also [522 open JavaScript interview questions](questions/interview/javascript.md) with answers to read. The apps don't show these yet.
 
 ## Add questions or a course
 
@@ -27,7 +30,7 @@ npm run dev
 Open <http://localhost:3000>. `npm run seed` imports every course into SQLite; run it again after changing a question file. Past results are kept.
 
 - **Courses:** switch course at the top of the page. Each has its own results, history and progress.
-- **Exam:** 65 random questions in 90 minutes, split across the domains of the course. Submits itself when time runs out.
+- **Exam:** 65 random questions in 90 minutes (40 in 55 minutes for JavaScript Interview), split across the domains of the course. Submits itself when time runs out.
 - **Practice:** choose a domain, number of questions and type (mixed, only wrong or only not attempted), and see the answer after each one.
 - **Focus on weak spots:** both modes favour questions you last got wrong or have not attempted yet.
 - **Results:** score by domain and a review of every question.
@@ -66,6 +69,7 @@ I have watched this course: <https://ibm-learning.udemy.com/course/aws-certified
 ## Ref
 
 - <https://github.com/lydiahallie/javascript-questions> (JavaScript, MIT licence)
+- <https://github.com/sudheerj/javascript-interview-questions> by Sudheer Jonna (JavaScript Interview and the open interview questions). It states no licence, so ask the author before publishing or selling these questions.
 - <https://github.com/kananinirav/AWS-Certified-Cloud-Practitioner-Notes/blob/master/practice-exam/exams.md>
 - <https://github.com/Ditectrev/Amazon-Web-Services-AWS-Certified-Cloud-Practitioner-CLF-C02-Practice-Tests-Exams-Questions-Answers>
 - [AWS official sample questions (PDF, 2020, for the earlier CLF-C01 exam)](https://d1.awsstatic.com/training-and-certification/docs-cloud-practitioner/AWS-Certified-Cloud-Practitioner_Sample-Questions.pdf)

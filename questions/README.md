@@ -6,6 +6,9 @@ Each Markdown file in this folder is one course. Both apps read every file here,
 |---|---|
 | [aws-clf-c02.md](aws-clf-c02.md) | AWS Cloud Practitioner, 950 questions |
 | [javascript.md](javascript.md) | JavaScript, 155 questions |
+| [javascript-interview.md](javascript-interview.md) | JavaScript Interview, 83 questions |
+
+The [interview/](interview/) folder holds [522 open JavaScript questions](interview/javascript.md) to read. The apps ignore it, because they only support multiple-choice questions.
 
 ## Add or change a question
 
@@ -73,7 +76,7 @@ pass-percent: 70
 |---|---|
 | `id` | Small letters, digits and hyphens. **Never change it later**, because saved results are linked to it. |
 | `name` | The name shown in the apps |
-| `exam-questions` | How many questions an exam takes from each domain, in order. The other courses use 65 in total. |
+| `exam-questions` | How many questions an exam takes from each domain, in order. The larger courses use 65 in total. |
 | `exam-minutes` | Optional, 90 if left out |
 | `pass-percent` | Optional, 70 if left out |
 | `pass-note` | Optional. A sentence shown after the pass mark. |
